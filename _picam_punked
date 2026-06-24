@@ -1,0 +1,68 @@
+#compdef picam_punked.py python3
+
+# Zsh completion for picam_punked.py
+#
+# Install (pick one):
+#   a) Per-session:
+#        source /home/ryan/Projects/kodak_p210_hacking/_picam_punked
+#
+#   b) Permanent — symlink from the project:
+#        mkdir -p ~/.zsh/completions
+#        ln -s /home/ryan/Projects/kodak_p210_hacking/_picam_punked \
+#              ~/.zsh/completions/_picam_punked
+#        echo 'fpath=(~/.zsh/completions $fpath)' >> ~/.zshrc
+#        echo 'autoload -Uz compinit && compinit' >> ~/.zshrc
+#
+# After installing: exec zsh
+
+_picam_effects=(
+    'sketch:Pencil sketch on white paper'
+    'emboss:3-D stone-relief emboss'
+    'oilpaint:Oil painting'
+    'mosaic:Pixel-art tile mosaic'
+    'watercolor:Soft watercolour wash'
+    'popart:Andy Warhol high-saturation posterisation'
+    'halftone:Newspaper halftone dot screen'
+    'pointillism:Impressionist colour-dot painting'
+    'linocut:Woodblock / lino-cut stencil'
+    'infrared:False-colour infrared film'
+    'duotone:Two-colour shadow-to-highlight toning'
+    'tiltshift:Tilt-shift miniature depth-of-field blur'
+    'crosshatch:Pen-and-ink four-layer crosshatch'
+    'neon:Glowing neon outlines on black'
+    'embossneon:Emboss relief with neon-glowing edges'
+    'crosshatchneon:Crosshatch pen lines with neon glow'
+    'crossbossneon:Crosshatch+emboss depth, neon from original colours'
+    'vhs:VHS-C tape grain + chroma bleed + scan-lines'
+    'scramble:Analog cable TV v-sync roll + line scramble'
+)
+
+_picam_sizes=(
+    '320x240:Quarter VGA — fastest effects'
+    '640x480:VGA — good balance (default)'
+    '1280x720:HD 16:9 — higher quality, slower effects'
+    '1280x960:HD 4:3 — matches native sensor aspect ratio'
+    '1920x1080:Full HD — best for snaps, very slow effects'
+)
+
+_picam_punked() {
+    _arguments -C \
+        '--effect[Starting artistic effect (default: off/raw)]:effect:->effect' \
+        '--craze[Effect intensity 0.0=subtle to 1.0=extreme (default 0.5)]:craze: ' \
+        '--size[Preview and processing resolution]:size:->size' \
+        '--hflip[Flip camera image horizontally]' \
+        '--vflip[Flip camera image vertically]' \
+        '--no-preview[Headless mode — skip the QTGL window (useful over SSH)]' \
+        '--help[Show help]'
+
+    case $state in
+        effect)
+            _describe -t effects 'effect' _picam_effects
+            ;;
+        size)
+            _describe -t sizes 'resolution' _picam_sizes
+            ;;
+    esac
+}
+
+_picam_punked "$@"

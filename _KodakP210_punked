@@ -1,0 +1,118 @@
+#compdef KodakP210_punked.py python3
+
+# Zsh completion for KodakP210_punked.py
+#
+# Install (pick one):
+#   a) Per-session:
+#        source /home/ryan/Projects/kodak_p210_hacking/_KodakP210_punked
+#
+#   b) Permanent — symlink from the project:
+#        mkdir -p ~/.zsh/completions
+#        ln -s /home/ryan/Projects/kodak_p210_hacking/_KodakP210_punked \
+#              ~/.zsh/completions/_KodakP210_punked
+#        echo 'fpath=(~/.zsh/completions $fpath)' >> ~/.zshrc
+#        echo 'autoload -Uz compinit && compinit' >> ~/.zshrc
+#
+# After installing: exec zsh
+
+_kodak_effects=(
+    'sketch:Pencil sketch on white paper'
+    'emboss:3-D stone-relief emboss'
+    'oilpaint:Oil painting'
+    'mosaic:Pixel-art tile mosaic'
+    'watercolor:Soft watercolour wash'
+    'popart:Andy Warhol high-saturation posterisation'
+    'halftone:Newspaper halftone dot screen'
+    'pointillism:Impressionist colour-dot painting'
+    'linocut:Woodblock / lino-cut stencil'
+    'infrared:False-colour infrared film'
+    'duotone:Two-colour shadow-to-highlight toning'
+    'tiltshift:Tilt-shift miniature depth-of-field blur'
+    'crosshatch:Pen-and-ink four-layer crosshatch'
+    'neon:Glowing neon outlines on black'
+    'embossneon:Emboss relief with neon-glowing edges'
+    'crosshatchneon:Crosshatch pen lines with neon glow'
+    'crossbossneon:Crosshatch+emboss depth, neon from original colours'
+    'vhs:VHS-C tape grain + chroma bleed + scan-lines'
+    'scramble:Analog cable TV v-sync roll + line scramble'
+)
+
+_kodak_commands=(
+    'print:Apply effect and send image to printer'
+    'snap:Capture photo with rpicam-still and print'
+    'preview:Apply effect and save locally — no printing'
+    'status:Read printer state, battery, paper, temperature'
+    'list:List all available effects with descriptions'
+    'replay:Re-send raw JPEG bytes unchanged (no effect)'
+)
+
+_KodakP210_punked() {
+    local context state state_descr line
+    typeset -A opt_args
+
+    _arguments -C \
+        '--mac[Printer Bluetooth MAC address]:mac address: ' \
+        '--help[Show help]' \
+        '1:command:->command' \
+        '*::args:->args'
+
+    case $state in
+        command)
+            _describe -t commands 'subcommand' _kodak_commands
+            ;;
+
+        args)
+            case $words[1] in
+
+                print)
+                    _arguments \
+                        '--effect[Artistic effect to apply]:effect:->effect' \
+                        '--craze[Effect intensity 0.0=subtle to 1.0=extreme]:craze: ' \
+                        '--copies[Number of copies (default 1)]:copies: ' \
+                        '--help[Show help]' \
+                        '1:image file:_files -g "*.jpg *.jpeg *.png *.JPG *.JPEG *.PNG *.tiff *.bmp"'
+                    ;;
+
+                snap)
+                    _arguments \
+                        '--effect[Artistic effect to apply]:effect:->effect' \
+                        '--craze[Effect intensity 0.0=subtle to 1.0=extreme]:craze: ' \
+                        '--copies[Number of copies (default 1)]:copies: ' \
+                        '--hflip[Flip image horizontally]' \
+                        '--vflip[Flip image vertically]' \
+                        '--preview-only[Save locally instead of printing]' \
+                        '--output[Output path for preview]:output file:_files' \
+                        '-o[Output path for preview]:output file:_files' \
+                        '--help[Show help]'
+                    ;;
+
+                preview)
+                    _arguments \
+                        '--effect[Artistic effect to apply]:effect:->effect' \
+                        '--craze[Effect intensity 0.0=subtle to 1.0=extreme]:craze: ' \
+                        '--output[Output path (default: <image>.<effect>.jpg)]:output file:_files' \
+                        '-o[Output path]:output file:_files' \
+                        '--help[Show help]' \
+                        '1:image file:_files -g "*.jpg *.jpeg *.png *.JPG *.JPEG *.PNG *.tiff *.bmp"'
+                    ;;
+
+                replay)
+                    _arguments \
+                        '1:JPEG file:_files -g "*.jpg *.jpeg *.JPG *.JPEG"'
+                    ;;
+
+                status|list)
+                    # No further arguments
+                    ;;
+            esac
+
+            case $state in
+                effect)
+                    _describe -t effects 'effect' _kodak_effects
+                    ;;
+            esac
+            ;;
+    esac
+}
+
+_KodakP210_punked "$@"
